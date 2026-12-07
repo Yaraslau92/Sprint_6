@@ -4,4 +4,4 @@ __pycache__/
 .vscode/
 .pytest_cache/
 allure-results/
-allure-report/
+
