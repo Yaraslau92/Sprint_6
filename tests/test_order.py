@@ -1,13 +1,12 @@
 
 import pytest
-from selenium.webdriver.support import expected_conditions as EC
 
+import data
 from pages.order_page import OrderPage
 
 
 class TestOrder:
 
-    # Проверка оформления заказа с двумя наборами данных
     @pytest.mark.parametrize(
         "name, surname, address, metro, phone, date, rental_period, color, comment",
         [
@@ -52,7 +51,7 @@ class TestOrder:
         order_page.open()
 
         order_page.click_order_button(
-            order_page.ORDER_BUTTON_TOP
+            data.ORDER_BUTTON_TOP
         )
 
         order_page.fill_customer_info(
@@ -76,60 +75,32 @@ class TestOrder:
 
         assert "Заказ оформлен" in success_message
 
-    # Проверка нижней кнопки «Заказать»
     def test_order_button_bottom(self, driver):
         order_page = OrderPage(driver)
         order_page.open()
 
         order_page.click_order_button(
-            order_page.ORDER_BUTTON_BOTTOM
+            data.ORDER_BUTTON_BOTTOM
         )
 
-        assert order_page.wait.until(
-            EC.visibility_of_element_located(
-                order_page.NAME_INPUT
-            )
-        ).is_displayed()
+        assert order_page.is_name_input_visible()
 
-    # Проверка перехода на главную страницу Самоката
     def test_scooter_logo_redirects_to_home(self, driver):
         order_page = OrderPage(driver)
         order_page.open()
 
-        order_page.wait.until(
-            EC.element_to_be_clickable(
-                order_page.SCOOTER_LOGO
-            )
-        ).click()
+        order_page.click_scooter_logo()
 
-        assert order_page.wait.until(
-            EC.url_to_be(order_page.URL)
-        )
+        assert order_page.wait_for_home_page()
 
-    # Проверка открытия Дзена по логотипу Яндекса
     def test_yandex_logo_opens_dzen(self, driver):
         order_page = OrderPage(driver)
         order_page.open()
 
-        original_window = driver.current_window_handle
+        original_window = order_page.get_current_window()
 
-        order_page.wait.until(
-            EC.element_to_be_clickable(
-                order_page.YANDEX_LOGO
-            )
-        ).click()
+        order_page.click_yandex_logo()
+        order_page.wait_for_new_window()
+        order_page.switch_to_new_window(original_window)
 
-        order_page.wait.until(
-            EC.number_of_windows_to_be(2)
-        )
-
-        new_window = [
-            window for window in driver.window_handles
-            if window != original_window
-        ][0]
-
-        driver.switch_to.window(new_window)
-
-        assert order_page.wait.until(
-            lambda d: "dzen.ru" in d.current_url
-        )
+        assert order_page.wait_for_dzen()

@@ -1,66 +1,30 @@
 
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+from pages.base_page import BasePage
+import data
 
 
-class MainPage:
-
-    URL = "https://qa-scooter.praktikum-services.ru/"
-
-    # Кнопка согласия на использование cookies
-    COOKIE_BUTTON = (
-        By.XPATH,
-        "//button[normalize-space()='да все привыкли']"
-    )
-
-    # Вопросы раздела «Вопросы о важном»
-    QUESTION = (
-        By.ID,
-        "accordion__heading-{}"
-    )
-
-    # Ответы на вопросы
-    ANSWER = (
-        By.ID,
-        "accordion__panel-{}"
-    )
-
-    def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
+class MainPage(BasePage):
 
     def open(self):
-        self.driver.get(self.URL)
+        self.open_page(data.URL)
 
-        # Закрываем окно cookies, если оно появилось
-        cookie_buttons = self.driver.find_elements(
-            *self.COOKIE_BUTTON
+        cookie_buttons = self.find_elements(
+            data.COOKIE_BUTTON
         )
 
         if cookie_buttons:
-            self.wait.until(
-                EC.element_to_be_clickable(self.COOKIE_BUTTON)
-            ).click()
+            self.click_element(data.COOKIE_BUTTON)
 
     def click_question(self, question_number):
-        question = self.wait.until(
-            EC.element_to_be_clickable(
-                (
-                    self.QUESTION[0],
-                    self.QUESTION[1].format(question_number)
-                )
-            )
+        question_locator = (
+            data.QUESTION[0],
+            data.QUESTION[1].format(question_number)
         )
-        question.click()
+        self.click_element(question_locator)
 
     def get_answer(self, question_number):
-        answer = self.wait.until(
-            EC.visibility_of_element_located(
-                (
-                    self.ANSWER[0],
-                    self.ANSWER[1].format(question_number)
-                )
-            )
+        answer_locator = (
+            data.ANSWER[0],
+            data.ANSWER[1].format(question_number)
         )
-        return answer.text
+        return self.wait_until_visible(answer_locator).text

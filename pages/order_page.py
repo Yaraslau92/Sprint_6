@@ -1,130 +1,24 @@
 
-from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+
+import data
+from pages.base_page import BasePage
 
 
-class OrderPage:
-
-    URL = "https://qa-scooter.praktikum-services.ru/"
-
-    # Кнопка принятия cookies
-    COOKIE_BUTTON = (
-        By.XPATH,
-        "//button[normalize-space()='да все привыкли']"
-    )
-
-    # Кнопки заказа
-    ORDER_BUTTON_TOP = (
-        By.XPATH,
-        "(//button[contains(text(), 'Заказать')])[1]"
-    )
-
-    ORDER_BUTTON_BOTTOM = (
-        By.XPATH,
-        "(//button[contains(text(), 'Заказать')])[2]"
-    )
-
-    # Первая форма заказа
-    NAME_INPUT = (By.XPATH, "//input[@placeholder='* Имя']")
-    SURNAME_INPUT = (By.XPATH, "//input[@placeholder='* Фамилия']")
-    ADDRESS_INPUT = (
-        By.XPATH,
-        "//input[@placeholder='* Адрес: куда привезти заказ']"
-    )
-    METRO_INPUT = (
-        By.XPATH,
-        "//input[@placeholder='* Станция метро']"
-    )
-    PHONE_INPUT = (
-        By.XPATH,
-        "//input[@placeholder='* Телефон: на него позвонит курьер']"
-    )
-    NEXT_BUTTON = (By.XPATH, "//button[text()='Далее']")
-
-    # Выпадающий список станций метро
-    METRO_OPTION = (
-        By.XPATH,
-        "//button[contains(@class, 'Order_SelectOption') "
-        "and normalize-space()='{}']"
-    )
-
-    # Вторая форма заказа
-    DATE_INPUT = (
-        By.XPATH,
-        "//input[@placeholder='* Когда привезти самокат']"
-    )
-
-    RENTAL_PERIOD = (
-        By.XPATH,
-        "//div[contains(@class, 'Dropdown-control')]"
-    )
-
-    RENTAL_PERIOD_OPTION = (
-        By.XPATH,
-        "//div[contains(@class, 'Dropdown-option') "
-        "and normalize-space()='{}']"
-    )
-
-    BLACK_COLOR = (By.ID, "black")
-    GREY_COLOR = (By.ID, "grey")
-
-    COMMENT_INPUT = (
-        By.XPATH,
-        "//input[@placeholder='Комментарий для курьера']"
-    )
-
-    # Кнопка заказа во второй форме
-    CONFIRM_ORDER_BUTTON = (
-        By.XPATH,
-        "//div[contains(@class, 'Order_Buttons')]"
-        "//button[normalize-space()='Заказать']"
-    )
-
-    # Подтверждение заказа
-    CONFIRM_BUTTON = (
-        By.XPATH,
-        "//button[contains(@class, 'Button_Button') "
-        "and normalize-space()='Да']"
-    )
-
-    SUCCESS_MESSAGE = (
-        By.XPATH,
-        "//*[contains(text(), 'Заказ оформлен')]"
-    )
-
-    # Логотипы
-    SCOOTER_LOGO = (
-        By.XPATH,
-        "//a[contains(@class, 'Header_LogoScooter')]"
-    )
-
-    YANDEX_LOGO = (
-        By.XPATH,
-        "//a[contains(@class, 'Header_LogoYandex')]"
-    )
-
-    def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
+class OrderPage(BasePage):
 
     def open(self):
-        self.driver.get(self.URL)
+        self.open_page(data.URL)
 
-        cookie_buttons = self.driver.find_elements(
-            *self.COOKIE_BUTTON
+        cookie_buttons = self.find_elements(
+            data.COOKIE_BUTTON
         )
 
         if cookie_buttons:
-            self.wait.until(
-                EC.element_to_be_clickable(self.COOKIE_BUTTON)
-            ).click()
+            self.click_element(data.COOKIE_BUTTON)
 
     def click_order_button(self, button_locator):
-        self.wait.until(
-            EC.element_to_be_clickable(button_locator)
-        ).click()
+        self.click_element(button_locator)
 
     def fill_customer_info(
         self,
@@ -134,39 +28,21 @@ class OrderPage:
         metro,
         phone
     ):
-        self.wait.until(
-            EC.visibility_of_element_located(self.NAME_INPUT)
-        ).send_keys(name)
+        self.enter_text(data.NAME_INPUT, name)
+        self.enter_text(data.SURNAME_INPUT, surname)
+        self.enter_text(data.ADDRESS_INPUT, address)
 
-        self.driver.find_element(
-            *self.SURNAME_INPUT
-        ).send_keys(surname)
-
-        self.driver.find_element(
-            *self.ADDRESS_INPUT
-        ).send_keys(address)
-
-        metro_input = self.driver.find_element(
-            *self.METRO_INPUT
-        )
+        metro_input = self.find_element(data.METRO_INPUT)
         metro_input.send_keys(metro)
 
-        self.wait.until(
-            EC.element_to_be_clickable(
-                (
-                    self.METRO_OPTION[0],
-                    self.METRO_OPTION[1].format(metro)
-                )
-            )
-        ).click()
+        metro_locator = (
+            data.METRO_OPTION[0],
+            data.METRO_OPTION[1].format(metro)
+        )
+        self.click_element(metro_locator)
 
-        self.driver.find_element(
-            *self.PHONE_INPUT
-        ).send_keys(phone)
-
-        self.driver.find_element(
-            *self.NEXT_BUTTON
-        ).click()
+        self.enter_text(data.PHONE_INPUT, phone)
+        self.click_element(data.NEXT_BUTTON)
 
     def fill_rental_info(
         self,
@@ -175,55 +51,73 @@ class OrderPage:
         color,
         comment
     ):
-        date_input = self.wait.until(
-            EC.element_to_be_clickable(self.DATE_INPUT)
+        date_input = self.wait_until_clickable(
+            data.DATE_INPUT
         )
         date_input.send_keys(date)
         date_input.send_keys(Keys.ESCAPE)
 
-        self.wait.until(
-            EC.invisibility_of_element_located(
-                (By.CLASS_NAME, "react-datepicker")
-            )
+        self.wait_until_invisible(data.DATEPICKER)
+
+        self.click_element(data.RENTAL_PERIOD)
+
+        period_locator = (
+            data.RENTAL_PERIOD_OPTION[0],
+            data.RENTAL_PERIOD_OPTION[1].format(rental_period)
         )
-
-        self.driver.find_element(
-            *self.RENTAL_PERIOD
-        ).click()
-
-        self.wait.until(
-            EC.element_to_be_clickable(
-                (
-                    self.RENTAL_PERIOD_OPTION[0],
-                    self.RENTAL_PERIOD_OPTION[1].format(rental_period)
-                )
-            )
-        ).click()
+        self.click_element(period_locator)
 
         if color == "чёрный":
-            self.driver.find_element(
-                *self.BLACK_COLOR
-            ).click()
+            self.click_element(data.BLACK_COLOR)
 
         elif color == "серый":
-            self.driver.find_element(
-                *self.GREY_COLOR
-            ).click()
+            self.click_element(data.GREY_COLOR)
 
-        self.driver.find_element(
-            *self.COMMENT_INPUT
-        ).send_keys(comment)
+        self.enter_text(data.COMMENT_INPUT, comment)
 
-        self.wait.until(
-            EC.element_to_be_clickable(self.CONFIRM_ORDER_BUTTON)
-        ).click()
+        self.wait_until_clickable(data.CONFIRM_ORDER_BUTTON)
+        self.click_element(data.CONFIRM_ORDER_BUTTON)
 
     def confirm_order(self):
-        self.wait.until(
-            EC.element_to_be_clickable(self.CONFIRM_BUTTON)
-        ).click()
+        self.wait_until_visible(
+            data.CONFIRM_BUTTON
+        )
+        self.click_element(data.CONFIRM_BUTTON)
 
     def get_success_message(self):
-        return self.wait.until(
-            EC.visibility_of_element_located(self.SUCCESS_MESSAGE)
+        return self.wait_until_visible(
+            data.SUCCESS_MESSAGE
         ).text
+
+    def is_name_input_visible(self):
+        return self.wait_until_visible(
+            data.NAME_INPUT
+        ).is_displayed()
+
+    def click_scooter_logo(self):
+        self.click_element(data.SCOOTER_LOGO)
+
+    def wait_for_home_page(self):
+        return self.wait_until_url(data.URL)
+
+    def click_yandex_logo(self):
+        self.click_element(data.YANDEX_LOGO)
+
+    def wait_for_new_window(self):
+        self.wait_for_number_of_windows(2)
+
+    def switch_to_new_window(self, original_window):
+        windows = self.get_window_handles()
+
+        new_window = [
+            window for window in windows
+            if window != original_window
+        ][0]
+
+        self.switch_to_window(new_window)
+
+    def get_current_window(self):
+        return self.get_current_window_handle()
+
+    def wait_for_dzen(self):
+        return self.wait_until_url_contains("dzen.ru")
